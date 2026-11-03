@@ -32,5 +32,4 @@ agents_pi_shim: "{{ agents_home }}/.local/bin/pi"
 agents_pi_extensions:
   - "npm:oh-pi"
   - "npm:pi-context"
-  - "npm:pi-interview"
   - "npm:pi-extensions"
