@@ -42,9 +42,32 @@ fi
 echo "Installing Ansible requirements..."
 ansible-galaxy install -r "$DOTFILES_PLAYBOOK/requirements.yml"
 
+# Privilege escalation
+#
+# Omarchy puts pam_fprintd in front of the password in /etc/pam.d/sudo
+# (whenever the laptop lid is open and a finger is enrolled). Ansible feeds
+# sudo the become password on stdin and waits for a password prompt, but PAM
+# asks for a finger first, so a task's escalation times out and the run stops
+# right after "BECOME password:". Instead, authenticate once here (finger or
+# password, interactively), then allow passwordless sudo for this user only
+# while the playbook runs. The drop-in is removed however the script exits.
+SUDOERS_DROPIN=/etc/sudoers.d/zz-omarchy-playbook
+echo "Authenticating sudo (fingerprint or password)..."
+sudo -v
+
+remove_sudoers_dropin() { sudo rm -f "$SUDOERS_DROPIN"; }
+trap remove_sudoers_dropin EXIT
+trap 'exit 130' INT TERM HUP
+
+dropin_tmp=$(mktemp)
+printf '%s ALL=(ALL:ALL) NOPASSWD: ALL\n' "$(id -un)" >"$dropin_tmp"
+sudo visudo -cqf "$dropin_tmp"
+sudo install -m 0440 -o root -g root "$dropin_tmp" "$SUDOERS_DROPIN"
+rm -f "$dropin_tmp"
+
 # Run playbook
 echo "Running Ansible playbook..."
 cd "$DOTFILES_PLAYBOOK"
-ansible-playbook playbook.yml --diff -v --ask-become-pass "$@"
+ansible-playbook playbook.yml --diff -v "$@"
 
 echo "Done!"

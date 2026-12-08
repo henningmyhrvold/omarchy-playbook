@@ -38,6 +38,9 @@ Nothing here writes into Omarchy's own files. On Quattro those live in
 # Run everything
 ./bootstrap.sh
 
+# Extra arguments are passed through to ansible-playbook
+./bootstrap.sh --tags zsh
+
 # Run specific roles (they're self-contained)
 ansible-playbook playbook.yml --tags zsh
 ansible-playbook playbook.yml --tags "docker,agents"
@@ -114,6 +117,17 @@ firewall_allowed_tcp_ports: [22]
 dotfiles_links:
   - { src: "app/config", dest: ".config/app/config" }
 ```
+
+### Fingerprint sudo
+
+With a fingerprint enrolled, Omarchy's `/etc/pam.d/sudo` asks for a finger
+before the password (while the lid is open). Ansible's `--ask-become-pass`
+can't answer that, so escalation times out right after `BECOME password:`.
+`bootstrap.sh` handles it: it runs `sudo -v` once (finger or password), installs
+a temporary `NOPASSWD` drop-in at `/etc/sudoers.d/zz-omarchy-playbook` for the
+run, and removes it on exit. Prefer `./bootstrap.sh <args>` over calling
+`ansible-playbook -K` directly. If a run is ever killed hard (power loss),
+delete that file by hand.
 
 ## Requirements
 
