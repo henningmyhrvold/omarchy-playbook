@@ -1,0 +1,9 @@
+---
+# Hostname Role - Self-contained
+# Omarchy 4.6+ picks a hostname automatically during install. This role
+# renames the machine to a fixed name instead. Change it here.
+hostname_name: myharch
+
+# User whose browser profiles get their SingletonLock retargeted after a rename
+# (same fix omarchy-setup-hostname applies).
+hostname_user: henning

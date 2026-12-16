@@ -1,0 +1,27 @@
+---
+# Idle Role - Self-contained
+# Omarchy 4.6.1 runs idle handling inside the Quickshell shell (omarchy.idle
+# service) and reads it from ~/.config/omarchy/shell.json. hypridle is gone.
+#
+# Both timers count from the moment the user went idle (not from each other).
+# 0 disables that action. Omarchy's own defaults: screensaver 150, lock 300.
+idle_screensaver_seconds: 150
+idle_lock_seconds: 300
+
+# Omarchy's "Toggle screensaver" switch (flag file
+# ~/.local/state/omarchy/toggles/screensaver-off). false keeps the lock timer
+# but never starts the screensaver.
+idle_screensaver_enabled: true
+
+# Not configurable in 4.6.1, so deliberately not managed here:
+#   - dimming: the idle service has no dim stage
+#   - display off: the lock blanks the panel after 5 s of no input; hard-coded
+#     in shell/plugins/lock/Service.qml (idleBlankTimer.idleMs)
+#   - suspend on idle: none; only lid close / power menu suspend
+#   - stay-awake (`omarchy toggle idle`): a runtime toggle, left to the user
+
+idle_user: henning
+idle_home: "/home/{{ idle_user }}"
+idle_shell_config: "{{ idle_home }}/.config/omarchy/shell.json"
+idle_shell_defaults: /usr/share/omarchy/config/omarchy/shell.json
+idle_screensaver_flag: "{{ idle_home }}/.local/state/omarchy/toggles/screensaver-off"

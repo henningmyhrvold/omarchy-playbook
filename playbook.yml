@@ -33,6 +33,12 @@
       tags: [always]
 
   roles:
+    # Identity (Omarchy 4.6+ auto-names the machine at install; override it)
+    - { role: hostname, tags: ["hostname", "system"] }
+
+    # Desktop idle: screensaver and lock timeouts (Omarchy shell, shell.json)
+    - { role: idle, tags: ["idle", "desktop"] }
+
     # Core packages (your additions on top of Omarchy)
     - { role: pacman, tags: ["pacman", "packages"] }
     - { role: aur, tags: ["aur", "packages"] }

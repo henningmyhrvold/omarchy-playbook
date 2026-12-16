@@ -1,0 +1,84 @@
+---
+# Idle Role - Self-contained tasks
+# Merges the idle block into shell.json, keeping every other key and the
+# file's formatting. The shell hot-reloads shell.json; no restart needed.
+
+- name: Validate idle timeouts
+  ansible.builtin.assert:
+    that:
+      - idle_screensaver_seconds | int == idle_screensaver_seconds | float
+      - idle_lock_seconds | int == idle_lock_seconds | float
+      - idle_screensaver_seconds | int >= 0
+      - idle_lock_seconds | int >= 0
+    fail_msg: "idle_screensaver_seconds and idle_lock_seconds must be whole seconds >= 0 (0 disables)."
+    quiet: true
+  tags: ["idle"]
+
+- name: Check for user shell.json
+  ansible.builtin.stat:
+    path: "{{ idle_shell_config }}"
+  register: _idle_cfg
+  tags: ["idle"]
+
+# Omarchy seeds shell.json at install; on a fresh profile fall back to the
+# packaged defaults so the rest of the shell config stays complete.
+- name: Read current shell config
+  ansible.builtin.slurp:
+    src: "{{ idle_shell_config if _idle_cfg.stat.exists else idle_shell_defaults }}"
+  register: _idle_raw
+  tags: ["idle"]
+
+- name: Ensure ~/.config/omarchy exists
+  ansible.builtin.file:
+    path: "{{ idle_shell_config | dirname }}"
+    state: directory
+    owner: "{{ idle_user }}"
+    group: "{{ idle_user }}"
+    mode: "0755"
+  become: true
+  tags: ["idle"]
+
+- name: Set idle timeouts in shell.json
+  ansible.builtin.copy:
+    dest: "{{ idle_shell_config }}"
+    content: |
+      {{ (_idle_raw.content | b64decode | from_json) | combine({'idle': {'screensaver': idle_screensaver_seconds | int, 'lock': idle_lock_seconds | int}}, recursive=True) | to_nice_json(indent=2, sort_keys=False, ensure_ascii=False) }}
+    owner: "{{ idle_user }}"
+    group: "{{ idle_user }}"
+    mode: "0644"
+    backup: true
+  become: true
+  tags: ["idle"]
+
+- name: Ensure Omarchy toggles directory exists
+  ansible.builtin.file:
+    path: "{{ idle_screensaver_flag | dirname }}"
+    state: directory
+    owner: "{{ idle_user }}"
+    group: "{{ idle_user }}"
+    mode: "0755"
+  become: true
+  when: not idle_screensaver_enabled | bool
+  tags: ["idle"]
+
+- name: Set screensaver availability
+  ansible.builtin.file:
+    path: "{{ idle_screensaver_flag }}"
+    state: "{{ 'absent' if idle_screensaver_enabled | bool else 'touch' }}"
+    owner: "{{ idle_user }}"
+    group: "{{ idle_user }}"
+    mode: "0644"
+    modification_time: preserve
+    access_time: preserve
+  become: true
+  tags: ["idle"]
+
+- name: Display idle summary
+  ansible.builtin.debug:
+    msg: |
+      Idle (Omarchy shell, {{ idle_shell_config }}):
+      • Screensaver: {{ (idle_screensaver_seconds ~ ' s') if (idle_screensaver_seconds | int > 0 and idle_screensaver_enabled | bool) else 'off' }}
+      • Lock:        {{ (idle_lock_seconds ~ ' s') if idle_lock_seconds | int > 0 else 'off' }}
+      • Display off: 5 s after lock (fixed by Omarchy)
+      Check live state with: omarchy debug idle
+  tags: ["idle"]

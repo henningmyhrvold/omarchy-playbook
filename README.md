@@ -65,6 +65,8 @@ complete standalone run.
 
 | Role | Description | Tag |
 |------|-------------|-----|
+| `hostname` | Renames the machine (set in `roles/hostname/defaults/main.yml`) | `hostname` |
+| `idle` | Screensaver/lock timeouts (set in `roles/idle/defaults/main.yml`) | `idle` |
 | `pacman` | Extra packages from the official repos | `pacman` |
 | `aur` | Asserts `yay` is available (Omarchy ships it) | `aur` |
 | `aur_packages` | Extra packages from the AUR | `aur-packages` |

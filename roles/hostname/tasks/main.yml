@@ -1,0 +1,56 @@
+---
+# Hostname Role - Self-contained tasks
+# Mirrors /usr/bin/omarchy-setup-hostname: validate, hostnamectl, then move
+# Chromium SingletonLocks to the new name. Done natively (not by calling that
+# script) because it runs `sudo` itself, which hangs under ansible -K / fprintd.
+
+- name: Validate hostname
+  ansible.builtin.assert:
+    that: hostname_name is match('^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$')
+    fail_msg: "'{{ hostname_name }}' is not a valid hostname (letters, digits, inner hyphens, max 63)."
+    quiet: true
+  tags: ["hostname"]
+
+- name: Read current hostname
+  ansible.builtin.command: uname -n
+  register: _hostname_old
+  changed_when: false
+  check_mode: false
+  tags: ["hostname"]
+
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ hostname_name }}"
+    use: systemd
+  become: true
+  register: _hostname_set
+  tags: ["hostname"]
+
+# A Chromium-based browser refuses to start on a profile whose SingletonLock
+# (a symlink to <host>-<pid>) names another host, so the locks follow the rename.
+- name: Retarget browser SingletonLocks to the new hostname
+  ansible.builtin.shell: |
+    set -euo pipefail
+    shopt -s nullglob
+    old={{ _hostname_old.stdout | quote }}
+    new={{ hostname_name | quote }}
+    config="${XDG_CONFIG_HOME:-$HOME/.config}"
+    for lock in "$config"/*/SingletonLock "$config"/*/*/SingletonLock; do
+      holder=$(readlink "$lock" 2>/dev/null) || continue
+      if [[ $holder =~ ^"$old"-([0-9]+)$ ]]; then
+        ln -sfn "$new-${BASH_REMATCH[1]}" "$lock" || true
+      fi
+    done
+  args:
+    executable: /bin/bash
+  become: true
+  become_user: "{{ hostname_user }}"
+  when: _hostname_set is changed and not ansible_check_mode
+  tags: ["hostname"]
+
+- name: Display hostname summary
+  ansible.builtin.debug:
+    msg: >-
+      Hostname: {{ _hostname_old.stdout }}
+      {{ '-> ' ~ hostname_name if _hostname_set is changed else '(unchanged)' }}
+  tags: ["hostname"]
