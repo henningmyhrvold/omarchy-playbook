@@ -1,13 +1,12 @@
 # Omarchy Workstation Playbook
 
-Ansible playbook for configuring my Arch Linux workstation on top of **Omarchy 4 ("Quattro")**.
+Ansible playbook for configuring my Arch Linux workstation on top of **Omarchy 4**.
 
-> **Requires Omarchy 4.** `bootstrap.sh` refuses to run on Omarchy 3.x. Upgrade with
-> `omarchy-upgrade-to-quattro` first.
+> Made for a fresh Omarchy 4 install. It does not clean up after older setups.
 
 ## Layering
 
-Omarchy owns the desktop and, as of Quattro, a good deal more:
+Omarchy owns the desktop and a good deal more:
 
 | Omarchy 4 owns | This playbook owns |
 |---|---|
@@ -20,8 +19,8 @@ Omarchy owns the desktop and, as of Quattro, a good deal more:
 | Idle handling and the default hostname | Screensaver/lock timeouts, your own hostname |
 | | Ghostty as default terminal, the Spectra theme, dotfile symlinks |
 
-Nothing here writes into Omarchy's own files. On Quattro those live in
-`/usr/share/omarchy` (pacman-owned); `~/.local/share/omarchy` is a compatibility symlink.
+Nothing here writes into Omarchy's own files. Those live in
+`/usr/share/omarchy`.
 
 ## Quick Start
 

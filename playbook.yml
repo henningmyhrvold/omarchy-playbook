@@ -1,10 +1,9 @@
 ---
 # Omarchy Workstation Playbook
-# Targets Omarchy 4 ("Quattro"). bootstrap.sh refuses to run on older releases.
+# Targets Omarchy 4.
 #
-# Layers on top of Omarchy — never modifies Omarchy's own files. On Quattro
-# those live in /usr/share/omarchy (pacman-owned), with ~/.local/share/omarchy
-# kept as a compatibility symlink.
+# Layers on top of Omarchy — never modifies Omarchy's own files in
+# /usr/share/omarchy.
 #
 # Usage examples:
 #   ./bootstrap.sh                                 # Run everything

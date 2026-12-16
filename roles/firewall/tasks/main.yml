@@ -20,25 +20,6 @@
   when: _ufw_present.rc != 0
   tags: ["firewall", "verify"]
 
-# nftables.service and ufw.service both flush and load the kernel ruleset, so
-# whichever starts last wins. The nftables role was retired in favour of ufw;
-# make sure a leftover enabled unit cannot fight it.
-- name: Check for a leftover nftables service
-  ansible.builtin.command: systemctl is-enabled nftables.service
-  register: _nft_enabled
-  changed_when: false
-  failed_when: false
-  tags: ["firewall", "services"]
-
-- name: Disable leftover nftables service (conflicts with ufw)
-  ansible.builtin.systemd:
-    name: nftables.service
-    enabled: false
-    state: stopped
-  become: true
-  when: _nft_enabled.stdout | trim == "enabled"
-  tags: ["firewall", "services"]
-
 # =============================================================================
 # Rules
 # =============================================================================
@@ -60,15 +41,6 @@
     proto: udp
   loop: "{{ firewall_allowed_udp_ports }}"
   become: true
-  tags: ["firewall", "rules"]
-
-- name: Allow all inbound traffic from LAN ranges
-  community.general.ufw:
-    rule: allow
-    src: "{{ item }}"
-  loop: "{{ firewall_lan_sources }}"
-  become: true
-  when: firewall_allow_lan | bool
   tags: ["firewall", "rules"]
 
 # =============================================================================
@@ -99,7 +71,6 @@
       Firewall (ufw) Configuration:
       • Added TCP: {{ firewall_allowed_tcp_ports | join(', ') | default('none') }}
       • Added UDP: {{ firewall_allowed_udp_ports | join(', ') | default('none') }}
-      • LAN accept: {{ 'enabled — ' ~ (firewall_lan_sources | join(', ')) if firewall_allow_lan else 'disabled' }}
 
       Omarchy owns the baseline (deny-in/allow-out, LocalSend 53317,
       ufw-docker rules, container->host DNS). This role only adds rules.

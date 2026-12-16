@@ -4,11 +4,14 @@
     name: ghostty
     state: present
 
-- name: Prepare user checkout directories
+- name: Create the checkout and theme directories
   ansible.builtin.file:
-    path: "{{ desktop_home }}/src"
+    path: "{{ item }}"
     state: directory
     mode: "0755"
+  loop:
+    - "{{ desktop_home }}/src"
+    - "{{ desktop_home }}/.config/omarchy/themes"
   become_user: "{{ desktop_user }}"
 
 - name: Check out desktop repositories without overwriting local work
@@ -27,15 +30,6 @@
       version: "{{ spectra_repo_version }}"
   become_user: "{{ desktop_user }}"
 
-- name: Seed missing Ghostty configuration from the installed Omarchy defaults
-  ansible.builtin.copy:
-    src: /usr/share/omarchy/config/ghostty/
-    dest: "{{ desktop_home }}/.config/ghostty/"
-    remote_src: true
-    force: false
-    mode: preserve
-  become_user: "{{ desktop_user }}"
-
 - name: Select Ghostty as the default terminal
   ansible.builtin.copy:
     dest: "{{ desktop_home }}/.config/xdg-terminals.list"
@@ -44,20 +38,14 @@
       com.mitchellh.ghostty.desktop
       foot.desktop
     mode: "0644"
-    backup: true
   become_user: "{{ desktop_user }}"
 
-- name: Link the local Spectra checkout with backup of any previous installation
-  ansible.builtin.command:
-    argv:
-      - python
-      - "{{ desktop_dotfiles_dest }}/scripts/config-edit.py"
-      - link
-      - "{{ desktop_home }}/.config/omarchy/themes/spectra"
-      - "{{ spectra_repo_dest }}"
+- name: Link the local Spectra checkout
+  ansible.builtin.file:
+    src: "{{ spectra_repo_dest }}"
+    dest: "{{ desktop_home }}/.config/omarchy/themes/spectra"
+    state: link
   become_user: "{{ desktop_user }}"
-  register: desktop_theme_link
-  changed_when: "'Changed:' in desktop_theme_link.stdout"
   when: not ansible_check_mode
 
 - name: Show desktop activation command
@@ -66,5 +54,5 @@
       In your logged-in Omarchy session, run:
       SPECTRA_THEME_DIR={{ spectra_repo_dest | quote }} bash
       {{ (desktop_dotfiles_dest + '/scripts/omarchy-mods-desktop.sh') | quote }}.
-      This installs input/blur settings and activates Spectra
-      with backups. It can be run repeatedly.
+      This installs input/blur settings and activates Spectra.
+      It can be run repeatedly.

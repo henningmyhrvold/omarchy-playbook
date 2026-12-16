@@ -1,7 +1,7 @@
 ---
 # Omarchy Workstation Configuration
 #
-# This config layers on top of Omarchy's defaults. Targets Omarchy 4 ("Quattro").
+# This config layers on top of Omarchy's defaults. Targets Omarchy 4.
 # =============================================================================
 # User Configuration
 # =============================================================================
@@ -101,12 +101,3 @@ dotfiles_files_binaries: []
 # container->host DNS. Do not reset ufw or set defaults here.
 firewall_allowed_tcp_ports: [22]
 firewall_allowed_udp_ports: []
-
-# The retired nftables role accepted *all* inbound traffic from RFC1918 + link-
-# local ranges. That is far more permissive than Omarchy's baseline, so it is
-# off by default. Set to true to restore the old behaviour.
-firewall_allow_lan: false
-firewall_lan_sources:
-  - "10.0.0.0/8"
-  - "172.16.0.0/12"
-  - "192.168.0.0/16"

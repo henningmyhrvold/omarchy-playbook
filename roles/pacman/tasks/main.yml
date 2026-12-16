@@ -1,7 +1,6 @@
 ---
 # Pacman Role — Omarchy-adapted
 # Installs additional packages on top of Omarchy's base
-# Reflector/mirrorlist management removed — Omarchy handles mirrors
 
 - name: Update package cache
   community.general.pacman:

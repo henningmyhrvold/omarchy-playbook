@@ -80,9 +80,6 @@
   ignore_errors: true
   tags: ["zsh", "dotfiles"]
 
-# NOTE: chsh removed — bash stays as login shell; the terminal launches zsh.
-# Omarchy 4 defaults to foot, so that config lives in the omarchy-dotfiles repo.
-
 # =============================================================================
 # Symlinks
 # =============================================================================
