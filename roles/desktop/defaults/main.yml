@@ -1,5 +1,5 @@
 ---
-desktop_user: "{{ target_user | default(ansible_facts['user_id']) }}"
+desktop_user: "{{ target_user }}"
 desktop_home: "/home/{{ desktop_user }}"
 desktop_dotfiles_dest: "{{ dotfiles_repo_local_destination }}"
 spectra_repo_version: main

@@ -42,7 +42,7 @@
     force: true
     owner: "{{ dotfiles_user }}"
     mode: "0644"
-  loop: "{{ dotfiles_links | default(dotfiles_default_links) }}"
+  loop: "{{ dotfiles_links }}"
   become: true
   become_user: "{{ dotfiles_user }}"
   tags: ["dotfiles", "symlinks"]

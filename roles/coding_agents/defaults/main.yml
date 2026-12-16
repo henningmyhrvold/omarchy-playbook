@@ -3,7 +3,7 @@
 # Installs Oh My Pi (omp) and Pi, and sets how omp behaves. Providers, models
 # and logins are not managed here: use /login and /model inside each tool.
 
-coding_agents_user: "{{ target_user | default(ansible_facts['user_id']) }}"
+coding_agents_user: "{{ target_user }}"
 coding_agents_home: "/home/{{ coding_agents_user }}"
 coding_agents_omp_config: "{{ coding_agents_home }}/.omp/agent/config.yml"
 
