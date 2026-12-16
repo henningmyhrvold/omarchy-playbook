@@ -60,7 +60,9 @@ trap remove_sudoers_dropin EXIT
 trap 'exit 130' INT TERM HUP
 
 dropin_tmp=$(mktemp)
-printf '%s ALL=(ALL:ALL) NOPASSWD: ALL\n' "$(id -un)" >"$dropin_tmp"
+# The rule also expires by itself, in case the script is killed or power is lost.
+expires=$(date -u -d '+3 hours' +%Y%m%d%H%M%SZ)
+printf '%s ALL=(ALL:ALL) NOTAFTER=%s NOPASSWD: ALL\n' "$(id -un)" "$expires" >"$dropin_tmp"
 sudo visudo -cqf "$dropin_tmp"
 sudo install -m 0440 -o root -g root "$dropin_tmp" "$SUDOERS_DROPIN"
 rm -f "$dropin_tmp"

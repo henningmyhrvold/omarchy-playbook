@@ -20,16 +20,23 @@
   failed_when: false
   tags: ["zsh", "packages"]
 
-# Temporarily allow passwordless pacman for AUR installation
-- name: Allow target user to run pacman without password (for AUR)
-  ansible.builtin.lineinfile:
-    path: /etc/sudoers.d/zsh-aur-temp
-    line: '{{ zsh_user }} ALL=(ALL) NOPASSWD: /usr/bin/pacman *'
-    create: true
-    mode: '0440'
-    validate: /usr/sbin/visudo -cf %s
+# yay installs through `sudo pacman` and cannot answer a password or fingerprint
+# prompt. bootstrap.sh allows that for the length of the run.
+- name: Check that yay can use sudo without a prompt
+  ansible.builtin.command: sudo -n /usr/bin/pacman --version
   become: true
-  when: yay_check.rc == 0
+  become_user: "{{ zsh_user }}"
+  register: _aur_sudo
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags: ["zsh", "packages"]
+
+- name: Stop if yay would be asked for a password
+  ansible.builtin.assert:
+    that: _aur_sudo.rc == 0
+    fail_msg: "AUR packages need sudo without a prompt. Run this through ./bootstrap.sh."
+    quiet: true
   tags: ["zsh", "packages"]
 
 - name: Install Zsh packages from AUR
@@ -40,14 +47,6 @@
   loop: "{{ zsh_aur_packages }}"
   become: true
   become_user: "{{ zsh_user }}"
-  when: yay_check.rc == 0
-  tags: ["zsh", "packages"]
-
-- name: Remove temporary sudoers rule for AUR
-  ansible.builtin.file:
-    path: /etc/sudoers.d/zsh-aur-temp
-    state: absent
-  become: true
   when: yay_check.rc == 0
   tags: ["zsh", "packages"]
 

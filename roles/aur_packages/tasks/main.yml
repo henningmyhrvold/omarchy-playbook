@@ -1,21 +1,22 @@
 ---
 # AUR Packages Role - Installs AUR packages from config.yml using yay
-- name: Backup original sudoers file for pacman configuration
-  ansible.builtin.copy:
-    src: /etc/sudoers
-    dest: /etc/sudoers.pacman_backup
-    owner: root
-    mode: "0644"
-    remote_src: true
+# yay installs through `sudo pacman` and cannot answer a password or fingerprint
+# prompt. bootstrap.sh allows that for the length of the run.
+- name: Check that yay can use sudo without a prompt
+  ansible.builtin.command: sudo -n /usr/bin/pacman --version
   become: true
+  become_user: "{{ target_user }}"
+  register: _aur_sudo
+  changed_when: false
+  failed_when: false
+  check_mode: false
   tags: ['aur-packages']
 
-- name: Allow target user to run pacman without password
-  ansible.builtin.lineinfile:
-    path: /etc/sudoers
-    line: '{{ target_user }} ALL=(ALL) NOPASSWD: /usr/bin/pacman'
-    validate: /usr/sbin/visudo -cf %s
-  become: true
+- name: Stop if yay would be asked for a password
+  ansible.builtin.assert:
+    that: _aur_sudo.rc == 0
+    fail_msg: "AUR packages need sudo without a prompt. Run this through ./bootstrap.sh."
+    quiet: true
   tags: ['aur-packages']
 
 - name: Install packages from aur_installed_packages list
@@ -27,15 +28,4 @@
   become: true
   become_user: "{{ target_user }}"
   when: aur_installed_packages is defined
-  tags: ['aur-packages']
-
-- name: Revert sudoers after pacman configuration
-  ansible.builtin.copy:
-    src: /etc/sudoers.pacman_backup
-    dest: /etc/sudoers
-    owner: root
-    mode: "0644"
-    remote_src: true
-    validate: /usr/sbin/visudo -cf %s
-  become: true
   tags: ['aur-packages']

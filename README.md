@@ -146,9 +146,13 @@ before the password (while the lid is open). Ansible's `--ask-become-pass`
 can't answer that, so escalation times out right after `BECOME password:`.
 `bootstrap.sh` handles it: it runs `sudo -v` once (finger or password), installs
 a temporary `NOPASSWD` drop-in at `/etc/sudoers.d/zz-omarchy-playbook` for the
-run, and removes it on exit. Prefer `./bootstrap.sh <args>` over calling
-`ansible-playbook -K` directly. If a run is ever killed hard (power loss),
-delete that file by hand.
+run, and removes it on exit. If a run is killed hard (power loss), the rule stops
+working by itself 3 hours after the run started, and the next run replaces the file.
+
+Always use `./bootstrap.sh <args>` rather than `ansible-playbook -K`. The
+`aur_packages` and `zsh` roles require it: `yay` calls `sudo` itself and cannot
+answer a prompt, so they stop with a message if `sudo` would ask for one. No role
+changes the sudo rules.
 
 ## Requirements
 
