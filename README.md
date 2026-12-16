@@ -3,7 +3,7 @@
 Ansible playbook for configuring my Arch Linux workstation on top of **Omarchy 4 ("Quattro")**.
 
 > **Requires Omarchy 4.** `bootstrap.sh` refuses to run on Omarchy 3.x. Upgrade with
-> `omarchy-upgrade-to-quattro` first. See [PLAN.md](PLAN.md) for what the migration changed.
+> `omarchy-upgrade-to-quattro` first.
 
 ## Layering
 
@@ -15,9 +15,10 @@ Omarchy owns the desktop and, as of Quattro, a good deal more:
 | foot, Neovim, fonts, audio, SDDM, themes | Zsh + Oh-My-Zsh + Powerlevel10k |
 | Firewall baseline (ufw + ufw-docker) | Extra firewall rules |
 | DNS (`omarchy-dns`, systemd-resolved) | WireGuard, Tor SOCKS proxy |
-| `/etc/docker/daemon.json` | Docker service, group membership, Python bindings |
-| Coding agents, their skills, herdr and its integrations | |
-| | VSCode, Go, dotfile symlinks |
+| Docker | |
+| Coding agents, their skills, herdr | omp and pi, how omp behaves, their herdr integrations |
+| Idle handling and the default hostname | Screensaver/lock timeouts, your own hostname |
+| | Ghostty as default terminal, the Spectra theme, dotfile symlinks |
 
 Nothing here writes into Omarchy's own files. On Quattro those live in
 `/usr/share/omarchy` (pacman-owned); `~/.local/share/omarchy` is a compatibility symlink.
@@ -38,30 +39,29 @@ $EDITOR config.yml
 # Run everything
 ./bootstrap.sh
 
-# Extra arguments are passed through to ansible-playbook
+# Run one role (extra arguments are passed through to ansible-playbook)
 ./bootstrap.sh --tags zsh
 
-# Run specific roles (they're self-contained)
-ansible-playbook playbook.yml --tags zsh
-ansible-playbook playbook.yml --tags "zsh,dotfiles"
+# Run specific roles
+./bootstrap.sh --tags "zsh,dotfiles"
 
 # Cross-cutting tags spanning roles
-ansible-playbook playbook.yml --tags packages
-ansible-playbook playbook.yml --skip-tags packages
+./bootstrap.sh --tags packages
+./bootstrap.sh --skip-tags packages
 
 # Dry run — the primary way to validate a change
-ansible-playbook playbook.yml --check --diff
+./bootstrap.sh --check
 
-# Inspect
+# Inspect (no sudo needed)
 ansible-playbook playbook.yml --syntax-check
 ansible-playbook playbook.yml --list-tags
 ```
 
 ## Roles
 
-Each role is self-contained: it installs its own packages, creates its own
-directories, and makes its own symlinks, so `--tags <role>` is always a
-complete standalone run.
+Each role installs its own packages, creates its own directories, and makes its
+own symlinks, so `--tags <role>` works on its own. Your username, hostname and
+repositories come from `config.yml`.
 
 | Role | Description | Tag |
 |------|-------------|-----|
@@ -71,18 +71,31 @@ complete standalone run.
 | `aur` | Asserts `yay` is available (Omarchy ships it) | `aur` |
 | `aur_packages` | Extra packages from the AUR | `aur-packages` |
 | `zsh` | Zsh with Oh-My-Zsh and Powerlevel10k (does not `chsh`) | `zsh` |
-| `vscode` | VSCode with Wayland flags, extensions, settings | `vscode` |
-| `go` | Go toolchain and `GOPATH` workspace | `go` |
 | `firewall` | Extra ufw rules on top of Omarchy's baseline | `firewall` |
 | `wireguard` | WireGuard tooling, killswitch, `wg-on`/`wg-off` | `wireguard` |
-| `tor_proxy` | Tor SOCKS proxy with `tor-on`/`tor-off` | `tor_proxy` |
-| `docker_engine` | Docker service, docker group, Python bindings | `docker` |
+| `tor_proxy` | SOCKS proxy over SSH to a Tor hidden service, `tor-on`/`tor-off` | `tor_proxy` |
 | `folders` | Creates directories listed in `config.yml` | `folders` |
 | `dotfiles` | Clones the dotfiles repo and symlinks configs | `dotfiles` |
 | `links` | Extra symlinks from `regular_links` | `links` |
+| `desktop` | Ghostty as default terminal, clones and links the Spectra theme | `desktop` |
 | `coding_agents` | Installs omp and pi, sets omp behaviour, herdr integrations | `coding-agents` |
 
 Dormant roles, present but not in `playbook.yml`: `permissions`.
+
+### Desktop
+
+The `desktop` role only prepares files. To activate the theme, blur, lock screen and
+herdr settings, run this afterwards from your logged-in Omarchy session (safe to repeat):
+
+```bash
+~/src/omarchy-dotfiles/scripts/omarchy-mods-desktop.sh
+```
+
+### Tor proxy
+
+The role writes `~/.config/systemd/user/tor-socks-proxy.service` once and never
+overwrites it. Replace `<your.onion>` in that file with the real address; don't put
+the address in this repo.
 
 ### Coding agents
 
@@ -99,10 +112,19 @@ logins are not managed: run `/login` and `/model` inside each tool.
 
 ## Configuration
 
-Edit `config.yml` — it is the single file you change. Role defaults live in
-`roles/<role>/defaults/main.yml` and anything in `config.yml` overrides them.
+Edit `config.yml`. Username, hostname, GitHub account and the dotfiles folder are set
+only there. Role defaults, such as the idle timeouts and omp's settings, live in
+`roles/<role>/defaults/main.yml`, and anything in `config.yml` overrides them.
 
 ```yaml
+# You and your machine
+target_user: youruser
+target_hostname: yourhost
+github_user: yourgithubname   # owner of the dotfiles and theme repos
+
+# Where the dotfiles repo is cloned
+dotfiles_repo_local_destination: "{{ dotfiles_home }}/src/omarchy-dotfiles"
+
 # Official repos
 pacman_installed_packages:
   - package-name
@@ -136,9 +158,13 @@ delete that file by hand.
 - Ansible (`sudo pacman -S ansible`) — `bootstrap.sh` installs it if missing
 - sudo privileges
 
-## Companion Repository
+## Companion Repositories
 
 [omarchy-dotfiles](https://github.com/henningmyhrvold/omarchy-dotfiles) — the actual
-config files that get symlinked, plus the Omarchy customization scripts. Note the
-playbook clones it with `update: false`, so it never pulls over local edits; update
-it manually with `git -C ~/src/omarchy-dotfiles pull`.
+config files that get symlinked, plus the Omarchy customization scripts.
+
+[omarchy-spectra-theme](https://github.com/henningmyhrvold/omarchy-spectra-theme) — the
+desktop theme.
+
+The playbook clones both with `update: false`, so it never pulls over local edits.
+Update them manually, for example with `git -C ~/src/omarchy-dotfiles pull`.
