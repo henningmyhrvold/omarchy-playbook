@@ -60,23 +60,11 @@
   changed_when: "'Changed:' in desktop_theme_link.stdout"
   when: not ansible_check_mode
 
-- name: Apply persistent terminal preferences
-  ansible.builtin.command:
-    argv: [bash, "{{ desktop_dotfiles_dest }}/omarchy-hooks/theme-set"]
-  become_user: "{{ desktop_user }}"
-  environment:
-    HOME: "{{ desktop_home }}"
-    OMARCHY_PATH: /usr/share/omarchy
-    HYPRLAND_INSTANCE_SIGNATURE: ""
-  register: desktop_terminal
-  changed_when: "'Changed:' in desktop_terminal.stdout"
-  when: not ansible_check_mode
-
 - name: Show desktop activation command
   ansible.builtin.debug:
     msg: >-
       In your logged-in Omarchy session, run:
       SPECTRA_THEME_DIR={{ spectra_repo_dest | quote }} bash
       {{ (desktop_dotfiles_dest + '/scripts/omarchy-mods-desktop.sh') | quote }}.
-      This installs input/blur settings, theme hook, and activates Spectra
+      This installs input/blur settings and activates Spectra
       with backups. It can be run repeatedly.
