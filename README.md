@@ -81,12 +81,15 @@ repositories come from `config.yml`.
 
 ### Desktop
 
-The `desktop` role only prepares files. To activate the theme, blur, lock screen and
-herdr settings, run this afterwards from your logged-in Omarchy session (safe to repeat):
+The `desktop` role only prepares files. Finish the setup from your logged-in Omarchy
+session (safe to repeat):
 
 ```bash
-~/src/omarchy-dotfiles/scripts/omarchy-mods-desktop.sh
+~/src/omarchy-dotfiles/scripts/omarchy-mods-first-time.sh
 ```
+
+This sets up the desktop and logos, installs apps and removes unwanted ones. Add
+`--desktop-only` for just the theme, blur, keyboard, herdr and lock screen.
 
 ### Tor proxy
 

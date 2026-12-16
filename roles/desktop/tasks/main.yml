@@ -48,11 +48,10 @@
   become_user: "{{ desktop_user }}"
   when: not ansible_check_mode
 
-- name: Show desktop activation command
+- name: Show the next step
   ansible.builtin.debug:
-    msg: >-
-      In your logged-in Omarchy session, run:
-      SPECTRA_THEME_DIR={{ spectra_repo_dest | quote }} bash
-      {{ (desktop_dotfiles_dest + '/scripts/omarchy-mods-desktop.sh') | quote }}.
-      This installs input/blur settings and activates Spectra.
-      It can be run repeatedly.
+    msg:
+      - "Next, log in to your Omarchy desktop and run:"
+      - "SPECTRA_THEME_DIR={{ spectra_repo_dest | quote }} bash {{ (desktop_dotfiles_dest + '/scripts/omarchy-mods-first-time.sh') | quote }}"
+      - "It sets up the desktop and logos, installs apps and removes unwanted ones."
+      - "Add --desktop-only for just the theme, blur, keyboard, herdr and lock screen."
