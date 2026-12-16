@@ -1,0 +1,35 @@
+---
+# Coding Agents Role - Self-contained
+# Installs Oh My Pi (omp) and Pi, and sets how omp behaves. Providers, models
+# and logins are not managed here: use /login and /model inside each tool.
+
+coding_agents_user: "{{ target_user | default(ansible_facts['user_id']) }}"
+coding_agents_home: "/home/{{ coding_agents_user }}"
+coding_agents_omp_config: "{{ coding_agents_home }}/.omp/agent/config.yml"
+
+coding_agents_packages:
+  - oh-my-pi
+  - pi-coding-agent
+
+# Merged into omp's config.yml; every other key is left alone. See all keys
+# with `omp config list`.
+coding_agents_omp_settings:
+  tools:
+    approvalMode: yolo        # never ask before running a tool
+  web_search:
+    enabled: false
+  browser:
+    enabled: false
+  dev:
+    autoqa: false             # no automatic issue reports to omp's developers
+  lsp:
+    diagnosticsOnEdit: true   # show compiler/linter errors after every edit
+  edit:
+    autoRepair:
+      enabled: true           # fix edits that break a file's syntax
+    # Plain find-and-replace edits for models that trip over omp's own edit
+    # format. Matches any part of the model name, so new versions are covered;
+    # the longest match wins, so a single model can be given another format.
+    modelVariants:
+      deepseek: replace
+      glm: replace

@@ -80,18 +80,22 @@ complete standalone run.
 | `folders` | Creates directories listed in `config.yml` | `folders` |
 | `dotfiles` | Clones the dotfiles repo and symlinks configs | `dotfiles` |
 | `links` | Extra symlinks from `regular_links` | `links` |
+| `coding_agents` | Installs omp and pi, sets omp behaviour, herdr integrations | `coding-agents` |
 
 Dormant roles, present but not in `playbook.yml`: `permissions`.
 
 ### Coding agents
 
 Omarchy 4 owns the coding agents, their shared skills (`~/.agents/skills`) and the
-herdr integrations, so this playbook has no AI roles. Agents are installed by
-`scripts/omarchy-mods-installs.sh` in the dotfiles repo. Pick a default with:
+herdr integrations. Most agents are installed by `scripts/omarchy-mods-installs.sh`
+in the dotfiles repo. Pick a default with:
 
 ```bash
-omarchy default agent claude   # or pi, codex, opencode …
+omarchy default agent claude   # or omp, pi, codex, opencode …
 ```
+
+The `coding_agents` role installs `omp` and `pi` and sets how omp behaves. Models and
+logins are not managed: run `/login` and `/model` inside each tool.
 
 ## Configuration
 

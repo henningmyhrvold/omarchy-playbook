@@ -57,3 +57,6 @@
     - { role: dotfiles, tags: ["dotfiles"] }
     - { role: links, tags: ["links"] }
     - { role: desktop, tags: ["desktop", "theme"], when: configure_desktop | default(true) | bool }
+
+    # Coding agents (omp and pi)
+    - { role: coding_agents, tags: ["coding-agents"] }

@@ -1,0 +1,59 @@
+---
+# Coding Agents Role - Self-contained tasks
+
+- name: Install omp and pi
+  community.general.pacman:
+    name: "{{ coding_agents_packages }}"
+    state: present
+  tags: ["coding-agents", "packages"]
+
+- name: Configure omp and pi
+  become_user: "{{ coding_agents_user }}"
+  tags: ["coding-agents"]
+  block:
+    - name: Create omp config directory
+      ansible.builtin.file:
+        path: "{{ coding_agents_omp_config | dirname }}"
+        state: directory
+
+    - name: Check for existing omp settings
+      ansible.builtin.stat:
+        path: "{{ coding_agents_omp_config }}"
+      register: _coding_agents_file
+
+    - name: Read existing omp settings
+      ansible.builtin.slurp:
+        src: "{{ coding_agents_omp_config }}"
+      when: _coding_agents_file.stat.exists
+      register: _coding_agents_raw
+
+    # omp saves its own choices (such as the model) in the same file, so only
+    # our keys are changed, and the file is only written when they differ.
+    - name: Write omp settings
+      ansible.builtin.copy:
+        dest: "{{ coding_agents_omp_config }}"
+        content: "{{ _new | to_nice_yaml(indent=2, sort_keys=False) }}"
+        mode: "0600"
+        backup: true
+      vars:
+        _old: "{{ (_coding_agents_raw.content | default('') | b64decode | from_yaml) or {} }}"
+        _new: "{{ _old | combine(coding_agents_omp_settings, recursive=True) }}"
+      when: _new != _old
+
+    - name: Check herdr integrations
+      ansible.builtin.command: herdr integration status
+      environment:
+        HOME: "{{ coding_agents_home }}"
+      register: _coding_agents_herdr
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Install herdr integrations
+      ansible.builtin.command: "herdr integration install {{ item }}"
+      environment:
+        HOME: "{{ coding_agents_home }}"
+      loop: [omp, pi]
+      when:
+        - _coding_agents_herdr.rc == 0
+        - "_coding_agents_herdr.stdout is not search('(?m)^' ~ item ~ ': current')"
