@@ -13,9 +13,6 @@ dotfiles_home: "/home/{{ target_user }}"
 # =============================================================================
 # Feature Toggles
 # =============================================================================
-configure_dotfiles: true
-configure_extras: true
-configure_repos: true
 configure_desktop: true
 
 # Native Spectra + Ghostty. Live shell setup runs separately in the desktop session.
@@ -28,16 +25,7 @@ spectra_repo_dest: "{{ dotfiles_home }}/src/omarchy-spectra-theme"
 # =============================================================================
 dotfiles_repo: "https://github.com/{{ github_user }}/omarchy-dotfiles.git"
 dotfiles_repo_version: "main"
-dotfiles_repo_accept_hostkey: true
 dotfiles_repo_local_destination: "{{ dotfiles_home }}/src/omarchy-dotfiles"
-
-downloads: "{{ dotfiles_home }}/.ansible-downloads"
-
-git_repositories:
-  - "{{ dotfiles_repo }}"
-
-# External repositories (optional - for third-party tools)
-git_repositories_external: []
 
 # =============================================================================
 # Additional Pacman Packages (not handled by self-contained roles)
@@ -124,8 +112,3 @@ firewall_lan_sources:
   - "10.0.0.0/8"
   - "172.16.0.0/12"
   - "192.168.0.0/16"
-
-# =============================================================================
-# Serial/HW Development
-# =============================================================================
-hwdev_openwrt_tooling: false

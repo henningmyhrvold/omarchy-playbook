@@ -80,8 +80,6 @@ repositories come from `config.yml`.
 | `desktop` | Ghostty as default terminal, clones and links the Spectra theme | `desktop` |
 | `coding_agents` | Installs omp and pi, sets omp behaviour, herdr integrations | `coding-agents` |
 
-Dormant roles, present but not in `playbook.yml`: `permissions`.
-
 ### Desktop
 
 The `desktop` role only prepares files. To activate the theme, blur, lock screen and
