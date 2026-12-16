@@ -16,6 +16,35 @@ coding_agents_packages:
 coding_agents_omp_settings:
   tools:
     approvalMode: yolo        # never ask before running a tool
+  # Commands that are always refused, also in yolo mode and when chained with
+  # others. `*` is the only wildcard and a pattern must match the whole command.
+  # This is a safety net, not a sandbox: code run by the eval tool bypasses it.
+  # The list replaces any patterns already in config.yml, so add yours here.
+  bash:
+    patterns:
+      # Rewriting history on the remote
+      - { match: "git *push*--force*", approval: deny }
+      - { match: "git *push* -f*", approval: deny }
+      - { match: "git *push* +*", approval: deny }
+      # Throwing away uncommitted work
+      - { match: "git *reset*--hard*", approval: deny }
+      - { match: "git *clean -f*", approval: deny }
+      - { match: "git *clean -d*f*", approval: deny }
+      - { match: "git *clean -x*f*", approval: deny }
+      - { match: "git *clean*--force*", approval: deny }
+      # Deleting the system or anything given relative to the home directory
+      - { match: "rm -*r* /", approval: deny }
+      - { match: "rm *--no-preserve-root*", approval: deny }
+      - { match: "rm -*r* ~*", approval: deny }
+      - { match: "rm -*r* *$HOME*", approval: deny }
+      - { match: "rm -*r* {{ coding_agents_home }}", approval: deny }
+      - { match: "rm -*r* {{ coding_agents_home }}/", approval: deny }
+      # Deleting a GitHub repository
+      - { match: "gh repo delete*", approval: deny }
+  compaction:
+    thresholdTokens: 300000   # summarize long sessions before focus drops
+  task:
+    maxConcurrency: 8         # subagents running at the same time
   web_search:
     enabled: false
   browser:
