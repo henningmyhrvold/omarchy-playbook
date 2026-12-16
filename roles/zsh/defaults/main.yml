@@ -21,7 +21,7 @@ zsh_aur_packages:
 # Dotfiles Repository
 # =============================================================================
 zsh_dotfiles_repo: "{{ dotfiles_repo }}"
-zsh_dotfiles_dest: "{{ zsh_home }}/src/omarchy-dotfiles"
+zsh_dotfiles_dest: "{{ dotfiles_repo_local_destination }}"
 zsh_dotfiles_version: "{{ dotfiles_repo_version | default('main') }}"
 
 # =============================================================================
