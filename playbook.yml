@@ -52,10 +52,6 @@
     - { role: wireguard, tags: ["wireguard", "vpn"] }
     - { role: tor_proxy, tags: ["tor_proxy", "network"] }
 
-    # AI Tools
-    #- { role: agents, tags: ["agents", "ai"] }
-    #- { role: skills, tags: ["skills", "ai"] }
-
     # Utility (dotfiles, folders, extra links)
     - { role: folders, tags: ["folders"] }
     - { role: dotfiles, tags: ["dotfiles"] }

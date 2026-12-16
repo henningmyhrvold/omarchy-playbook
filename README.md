@@ -16,7 +16,7 @@ Omarchy owns the desktop and, as of Quattro, a good deal more:
 | Firewall baseline (ufw + ufw-docker) | Extra firewall rules |
 | DNS (`omarchy-dns`, systemd-resolved) | WireGuard, Tor SOCKS proxy |
 | `/etc/docker/daemon.json` | Docker service, group membership, Python bindings |
-| Coding-agent binaries via `mise` | Agent skills and Pi extensions |
+| Coding agents, their skills, herdr and its integrations | |
 | | VSCode, Go, dotfile symlinks |
 
 Nothing here writes into Omarchy's own files. On Quattro those live in
@@ -43,7 +43,7 @@ Nothing here writes into Omarchy's own files. On Quattro those live in
 
 # Run specific roles (they're self-contained)
 ansible-playbook playbook.yml --tags zsh
-ansible-playbook playbook.yml --tags "docker,agents"
+ansible-playbook playbook.yml --tags "zsh,dotfiles"
 
 # Cross-cutting tags spanning roles
 ansible-playbook playbook.yml --tags packages
@@ -77,26 +77,21 @@ complete standalone run.
 | `wireguard` | WireGuard tooling, killswitch, `wg-on`/`wg-off` | `wireguard` |
 | `tor_proxy` | Tor SOCKS proxy with `tor-on`/`tor-off` | `tor_proxy` |
 | `docker_engine` | Docker service, docker group, Python bindings | `docker` |
-| `agents` | Coding-agent config: legacy cleanup + Pi extensions | `agents` |
-| `skills` | Symlinks agent skills into Claude Code and Pi | `skills` |
 | `folders` | Creates directories listed in `config.yml` | `folders` |
 | `dotfiles` | Clones the dotfiles repo and symlinks configs | `dotfiles` |
 | `links` | Extra symlinks from `regular_links` | `links` |
 
-Dormant roles, present but not in `playbook.yml`: `npm_global`, `permissions`, `pi_extensions`.
+Dormant roles, present but not in `playbook.yml`: `permissions`.
 
 ### Coding agents
 
-Omarchy 4 installs agent binaries itself through `mise` — `omarchy-mise-install`
-writes lazy shims into `~/.local/bin` for `claude`, `codex`, `gemini`, `pi`,
-`opencode` and others. This playbook no longer installs them. Pick a default with:
+Omarchy 4 owns the coding agents, their shared skills (`~/.agents/skills`) and the
+herdr integrations, so this playbook has no AI roles. Agents are installed by
+`scripts/omarchy-mods-installs.sh` in the dotfiles repo. Pick a default with:
 
 ```bash
-omarchy-default-agent claude   # or pi, codex, gemini, opencode …
+omarchy default agent claude   # or pi, codex, opencode …
 ```
-
-The `agents` role removes the older npm-global installs and PATH entries that
-would otherwise shadow those shims, and installs Pi extensions.
 
 ## Configuration
 

@@ -49,6 +49,7 @@ pacman_installed_packages:
   - lsof
   - glow
   - git-delta
+  - github-cli
   - smartmontools
   - rsync
   - fwupd
