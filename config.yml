@@ -80,7 +80,6 @@ pacman_installed_packages:
 # Additional AUR Packages (not handled by self-contained roles)
 # =============================================================================
 aur_installed_packages:
-  - zen-browser-bin
   - google-chrome
   - omnissa-horizon-client
  # --- Hardware ---
