@@ -6,6 +6,8 @@
 # User Configuration
 # =============================================================================
 target_user: henning
+target_hostname: myharch
+github_user: henningmyhrvold   # owner of the dotfiles and theme repos
 dotfiles_home: "/home/{{ target_user }}"
 
 # =============================================================================
@@ -17,14 +19,14 @@ configure_repos: true
 configure_desktop: true
 
 # Native Spectra + Ghostty. Live shell setup runs separately in the desktop session.
-spectra_repo: "https://github.com/henningmyhrvold/omarchy-spectra-theme.git"
+spectra_repo: "https://github.com/{{ github_user }}/omarchy-spectra-theme.git"
 spectra_repo_version: "main"
 spectra_repo_dest: "{{ dotfiles_home }}/src/omarchy-spectra-theme"
 
 # =============================================================================
 # Dotfiles Repository (used by multiple roles)
 # =============================================================================
-dotfiles_repo: "https://github.com/henningmyhrvold/omarchy-dotfiles.git"
+dotfiles_repo: "https://github.com/{{ github_user }}/omarchy-dotfiles.git"
 dotfiles_repo_version: "main"
 dotfiles_repo_accept_hostkey: true
 dotfiles_repo_local_destination: "{{ dotfiles_home }}/src/omarchy-dotfiles"

@@ -8,7 +8,7 @@ dotfiles_home: "/home/{{ dotfiles_user }}"
 # =============================================================================
 # Repository Configuration
 # =============================================================================
-dotfiles_repo: "https://github.com/henningmyhrvold/omarchy-dotfiles.git"
+# dotfiles_repo (the URL) is set in config.yml.
 dotfiles_repo_version: "main"
 dotfiles_repo_dest: "{{ dotfiles_repo_local_destination | default(dotfiles_home + '/src/omarchy-dotfiles') }}"
 

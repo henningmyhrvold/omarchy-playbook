@@ -20,7 +20,7 @@ idle_screensaver_enabled: true
 #   - suspend on idle: none; only lid close / power menu suspend
 #   - stay-awake (`omarchy toggle idle`): a runtime toggle, left to the user
 
-idle_user: henning
+idle_user: "{{ target_user }}"
 idle_home: "/home/{{ idle_user }}"
 idle_shell_config: "{{ idle_home }}/.config/omarchy/shell.json"
 idle_shell_defaults: /usr/share/omarchy/config/omarchy/shell.json

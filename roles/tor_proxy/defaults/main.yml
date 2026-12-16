@@ -1,5 +1,5 @@
 ---
-tor_proxy_user: "henning"
+tor_proxy_user: "{{ target_user }}"
 tor_proxy_ssh_key: "protectli"        # filename under ~/.ssh/
 tor_proxy_socks_port: 1080
 tor_proxy_enable_lingering: true      # run loginctl enable-linger (idempotent)

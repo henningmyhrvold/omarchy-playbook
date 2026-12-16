@@ -25,8 +25,8 @@ Nothing here writes into Omarchy's own files. On Quattro those live in
 ## Quick Start
 
 ```bash
-# Change username to yours
-./rename.sh
+# Set target_user, target_hostname and github_user to yours
+$EDITOR config.yml
 
 # Run the playbook
 ./bootstrap.sh
@@ -65,7 +65,7 @@ complete standalone run.
 
 | Role | Description | Tag |
 |------|-------------|-----|
-| `hostname` | Renames the machine (set in `roles/hostname/defaults/main.yml`) | `hostname` |
+| `hostname` | Renames the machine (set with `target_hostname` in `config.yml`) | `hostname` |
 | `idle` | Screensaver/lock timeouts (set in `roles/idle/defaults/main.yml`) | `idle` |
 | `pacman` | Extra packages from the official repos | `pacman` |
 | `aur` | Asserts `yay` is available (Omarchy ships it) | `aur` |
