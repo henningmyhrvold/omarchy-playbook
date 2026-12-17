@@ -5,8 +5,8 @@
 #
 # Both timers count from the moment the user went idle (not from each other).
 # 0 disables that action. Omarchy's own defaults: screensaver 150, lock 300.
-idle_screensaver_seconds: 150
-idle_lock_seconds: 300
+idle_screensaver_seconds: 600
+idle_lock_seconds: 900
 
 # Omarchy's "Toggle screensaver" switch (flag file
 # ~/.local/state/omarchy/toggles/screensaver-off). false keeps the lock timer
