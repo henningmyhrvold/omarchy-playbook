@@ -117,3 +117,26 @@
           echo "Tor SOCKS5 proxy is OFF."
           systemctl stop tor
   tags: ["tor-proxy", "helpers"]
+
+# =============================================================================
+# Second Chrome launcher entry that always uses the proxy
+# (needs its own profile: a running Chrome would otherwise take over the launch
+# and ignore the proxy flags. The flags also send DNS and localhost through the
+# proxy, and block WebRTC and Cast discovery, which would otherwise bypass it.)
+# =============================================================================
+- name: Add proxied Chrome to the app launcher
+  become: true
+  become_user: "{{ tor_proxy_user }}"
+  block:
+    - name: Ensure user applications directory exists
+      ansible.builtin.file:
+        path: "/home/{{ tor_proxy_user }}/.local/share/applications"
+        state: directory
+        mode: "0755"
+
+    - name: Install google-chrome-proxy.desktop
+      ansible.builtin.template:
+        src: google-chrome-proxy.desktop.j2
+        dest: "/home/{{ tor_proxy_user }}/.local/share/applications/google-chrome-proxy.desktop"
+        mode: "0644"
+  tags: ["tor-proxy", "chrome-proxy"]

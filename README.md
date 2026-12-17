@@ -97,6 +97,12 @@ The role writes `~/.config/systemd/user/tor-socks-proxy.service` once and never
 overwrites it. Replace `<your.onion>` in that file with the real address; don't put
 the address in this repo.
 
+It also adds **Google Chrome (Proxy)** to the app launcher, next to the regular Chrome.
+It sends all browsing through the proxy and has its own profile, so bookmarks, logins
+and extensions are separate. Pages won't load while the proxy is off (`tor-on` starts
+it). Anything that can't use the proxy is blocked, so some video calls won't work, and
+`localhost` means the machine at the far end of the proxy, not this one.
+
 ### Coding agents
 
 Omarchy 4 owns the coding agents, their shared skills (`~/.agents/skills`) and the
